@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Defs_BPMN_04" targetNamespace="http://ensah.ma/gusi/equipe4/bpmn" exporter="GUSI Equipe 4" exporterVersion="1.0">
+  <bpmn:collaboration id="Collab_BPMN_04">
+    <bpmn:documentation>Cible : demande et paiement en ligne (TA-01, TA-11), géolocalisation sur le référentiel (TA-05), projet de NRU généré (TA-04), signature électronique, publication et archivage.</bpmn:documentation>
+    <bpmn:participant id="Part_P_DEM" name="Demandeur (usager, notaire, professionnel)" />
+    <bpmn:participant id="Part_P_AUAH" name="Agence urbaine d'Al Hoceima" processRef="Proc_P_AUAH" />
+    <bpmn:messageFlow id="Msg_P_DEM_S1" name="demande en ligne" sourceRef="Part_P_DEM" targetRef="S1" />
+    <bpmn:messageFlow id="Msg_E1_P_DEM" name="notification et téléchargement" sourceRef="E1" targetRef="Part_P_DEM" />
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_P_AUAH" name="Agence urbaine d'Al Hoceima" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_P_AUAH">
+      <bpmn:lane id="Lane_L_SYS" name="Portail, référentiel et SIG (automatique)">
+        <bpmn:flowNodeRef>S1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G1</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T3</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>G2</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T6</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>E1</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_L_TOP" name="Topographe">
+        <bpmn:flowNodeRef>T3b</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>T4</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_L_DIR" name="Direction">
+        <bpmn:flowNodeRef>T5</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="S1" name="Demande et paiement en ligne">
+      <bpmn:outgoing>Flow_S1_T1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MED_S1" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="T1" name="Enregistrer la demande et vérifier le paiement">
+      <bpmn:incoming>Flow_S1_T1</bpmn:incoming>
+      <bpmn:outgoing>Flow_T1_T2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="T2" name="Géolocaliser la parcelle sur le référentiel">
+      <bpmn:incoming>Flow_T1_T2</bpmn:incoming>
+      <bpmn:outgoing>Flow_T2_G1</bpmn:outgoing>
+      <bpmn:property id="Prop_T2" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DIA_T2_D1"><bpmn:sourceRef>D1</bpmn:sourceRef><bpmn:targetRef>Prop_T2</bpmn:targetRef></bpmn:dataInputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="G1" name="Localisation fiable ?">
+      <bpmn:incoming>Flow_T2_G1</bpmn:incoming>
+      <bpmn:outgoing>Flow_G1_T3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_G1_T3b</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="T3" name="Générer le projet de NRU (zonage, servitudes)">
+      <bpmn:incoming>Flow_G1_T3</bpmn:incoming>
+      <bpmn:outgoing>Flow_T3_G2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="T3b" name="Localiser et valider manuellement">
+      <bpmn:incoming>Flow_G1_T3b</bpmn:incoming>
+      <bpmn:outgoing>Flow_T3b_G2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="G2" name="">
+      <bpmn:incoming>Flow_T3_G2</bpmn:incoming>
+      <bpmn:incoming>Flow_T3b_G2</bpmn:incoming>
+      <bpmn:outgoing>Flow_G2_T4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T4" name="Contrôler le projet de NRU">
+      <bpmn:incoming>Flow_G2_T4</bpmn:incoming>
+      <bpmn:outgoing>Flow_T4_T5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="T5" name="Signer électroniquement (parapheur)">
+      <bpmn:incoming>Flow_T4_T5</bpmn:incoming>
+      <bpmn:outgoing>Flow_T5_T6</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="T6" name="Publier la NRU sur le portail et archiver au SAE">
+      <bpmn:incoming>Flow_T5_T6</bpmn:incoming>
+      <bpmn:outgoing>Flow_T6_E1</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DOA_T6_D2"><bpmn:targetRef>D2</bpmn:targetRef></bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="E1" name="NRU disponible en ligne">
+      <bpmn:incoming>Flow_T6_E1</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MED_E1" />
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="D1" name="Référentiel parcellaire (TA-05)" />
+    <bpmn:dataStoreReference id="D2" name="SAE (TA-08)" />
+    <bpmn:sequenceFlow id="Flow_S1_T1" name="" sourceRef="S1" targetRef="T1" />
+    <bpmn:sequenceFlow id="Flow_T1_T2" name="" sourceRef="T1" targetRef="T2" />
+    <bpmn:sequenceFlow id="Flow_T2_G1" name="" sourceRef="T2" targetRef="G1" />
+    <bpmn:sequenceFlow id="Flow_G1_T3" name="oui" sourceRef="G1" targetRef="T3" />
+    <bpmn:sequenceFlow id="Flow_G1_T3b" name="non" sourceRef="G1" targetRef="T3b" />
+    <bpmn:sequenceFlow id="Flow_T3_G2" name="" sourceRef="T3" targetRef="G2" />
+    <bpmn:sequenceFlow id="Flow_T3b_G2" name="" sourceRef="T3b" targetRef="G2" />
+    <bpmn:sequenceFlow id="Flow_G2_T4" name="" sourceRef="G2" targetRef="T4" />
+    <bpmn:sequenceFlow id="Flow_T4_T5" name="" sourceRef="T4" targetRef="T5" />
+    <bpmn:sequenceFlow id="Flow_T5_T6" name="" sourceRef="T5" targetRef="T6" />
+    <bpmn:sequenceFlow id="Flow_T6_E1" name="" sourceRef="T6" targetRef="E1" />
+    <bpmn:textAnnotation id="A1"><bpmn:text>Traite PB-11 et PB-03 ; KPI-03 (délai NRU)</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="A2"><bpmn:text>Le topographe ne traite que les exceptions</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_A1" sourceRef="T3" targetRef="A1" />
+    <bpmn:association id="Assoc_A2" sourceRef="T3b" targetRef="A2" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diag_BPMN_04" name="BP-06 Délivrance de la note de renseignements urbanistiques – To-Be (2028)">
+    <bpmndi:BPMNPlane id="Plane_BPMN_04" bpmnElement="Collab_BPMN_04">
+      <bpmndi:BPMNShape id="Part_P_DEM_di" bpmnElement="Part_P_DEM" isHorizontal="true"><dc:Bounds x="30" y="30" width="1670" height="60" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Part_P_AUAH_di" bpmnElement="Part_P_AUAH" isHorizontal="true"><dc:Bounds x="30" y="130" width="1670" height="510" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_L_SYS_di" bpmnElement="Lane_L_SYS" isHorizontal="true"><dc:Bounds x="60" y="130" width="1640" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_L_TOP_di" bpmnElement="Lane_L_TOP" isHorizontal="true"><dc:Bounds x="60" y="300" width="1640" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_L_DIR_di" bpmnElement="Lane_L_DIR" isHorizontal="true"><dc:Bounds x="60" y="470" width="1640" height="170" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1"><dc:Bounds x="217" y="197" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="180" y="237" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T1_di" bpmnElement="T1"><dc:Bounds x="330" y="180" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T2_di" bpmnElement="T2"><dc:Bounds x="480" y="180" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1" isMarkerVisible="true"><dc:Bounds x="660" y="190" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="630" y="244" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T3_di" bpmnElement="T3"><dc:Bounds x="780" y="180" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T3b_di" bpmnElement="T3b"><dc:Bounds x="780" y="350" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2" isMarkerVisible="true"><dc:Bounds x="960" y="190" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="930" y="244" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T4_di" bpmnElement="T4"><dc:Bounds x="1080" y="350" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T5_di" bpmnElement="T5"><dc:Bounds x="1230" y="520" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T6_di" bpmnElement="T6"><dc:Bounds x="1380" y="180" width="110" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1"><dc:Bounds x="1567" y="197" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1530" y="237" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D1_di" bpmnElement="D1"><dc:Bounds x="510" y="262" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="480" y="316" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D2_di" bpmnElement="D2"><dc:Bounds x="1470" y="252" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1440" y="306" width="110" height="28" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1"><dc:Bounds x="740" y="260" width="190" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2"><dc:Bounds x="740" y="306" width="190" height="34" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_S1_T1_di" bpmnElement="Flow_S1_T1">
+        <di:waypoint x="253" y="215" />
+        <di:waypoint x="330" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T1_T2_di" bpmnElement="Flow_T1_T2">
+        <di:waypoint x="440" y="215" />
+        <di:waypoint x="480" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T2_G1_di" bpmnElement="Flow_T2_G1">
+        <di:waypoint x="590" y="215" />
+        <di:waypoint x="660" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G1_T3_di" bpmnElement="Flow_G1_T3">
+        <di:waypoint x="710" y="215" />
+        <di:waypoint x="780" y="215" />
+        <bpmndi:BPMNLabel><dc:Bounds x="714" y="197" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G1_T3b_di" bpmnElement="Flow_G1_T3b">
+        <di:waypoint x="685" y="240" />
+        <di:waypoint x="685" y="385" />
+        <di:waypoint x="780" y="385" />
+        <bpmndi:BPMNLabel><dc:Bounds x="689" y="367" width="60" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T3_G2_di" bpmnElement="Flow_T3_G2">
+        <di:waypoint x="890" y="215" />
+        <di:waypoint x="960" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T3b_G2_di" bpmnElement="Flow_T3b_G2">
+        <di:waypoint x="890" y="385" />
+        <di:waypoint x="985" y="385" />
+        <di:waypoint x="985" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_G2_T4_di" bpmnElement="Flow_G2_T4">
+        <di:waypoint x="985" y="240" />
+        <di:waypoint x="985" y="385" />
+        <di:waypoint x="1080" y="385" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T4_T5_di" bpmnElement="Flow_T4_T5">
+        <di:waypoint x="1190" y="385" />
+        <di:waypoint x="1210" y="385" />
+        <di:waypoint x="1210" y="555" />
+        <di:waypoint x="1230" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T5_T6_di" bpmnElement="Flow_T5_T6">
+        <di:waypoint x="1340" y="555" />
+        <di:waypoint x="1360" y="555" />
+        <di:waypoint x="1360" y="215" />
+        <di:waypoint x="1380" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_T6_E1_di" bpmnElement="Flow_T6_E1">
+        <di:waypoint x="1490" y="215" />
+        <di:waypoint x="1567" y="215" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_P_DEM_S1_di" bpmnElement="Msg_P_DEM_S1">
+        <di:waypoint x="235" y="90" />
+        <di:waypoint x="235" y="197" />
+        <bpmndi:BPMNLabel><dc:Bounds x="240" y="137" width="120" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_E1_P_DEM_di" bpmnElement="Msg_E1_P_DEM">
+        <di:waypoint x="1585" y="197" />
+        <di:waypoint x="1585" y="90" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1590" y="137" width="120" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_A1_di" bpmnElement="Assoc_A1"><di:waypoint x="835" y="180" /><di:waypoint x="835" y="294" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_A2_di" bpmnElement="Assoc_A2"><di:waypoint x="835" y="350" /><di:waypoint x="835" y="340" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_T2_D1_di" bpmnElement="DIA_T2_D1"><di:waypoint x="535" y="262" /><di:waypoint x="535" y="250" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_T6_D2_di" bpmnElement="DOA_T6_D2"><di:waypoint x="1435" y="250" /><di:waypoint x="1495" y="252" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
